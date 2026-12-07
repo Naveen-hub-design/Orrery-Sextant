@@ -36,6 +36,8 @@ export class HudRenderer {
       muted,
       toastText,
       toastTimer,
+      mouseX = -1,
+      mouseY = -1,
     } = state;
 
     ctx.save();
@@ -99,17 +101,31 @@ export class HudRenderer {
     );
 
     if (selected) {
-      const diff = shortestAngleDiffDeg(selected.angle, selected.targetAngle);
-      const inZone = selected.locked || Math.abs(diff) <= selected.tolerance;
+      const diff = Math.abs(shortestAngleDiffDeg(selected.angle, selected.targetAngle));
+      const inZone = selected.locked || diff <= selected.tolerance;
       ctx.fillStyle = selected.locked ? '#58e69a' : inZone ? '#f5d787' : '#6ee7e0';
       const lockBadge = calibrationLocked ? ' [LOCK]' : '';
       ctx.fillText(
-        `ARM: ${selected.name.toUpperCase()} ${Math.round(selected.angle)}° / ${Math.round(
+        `ARM: ${selected.name.toUpperCase()} ${Math.round(selected.angle)}°/${Math.round(
           selected.targetAngle
         )}°${lockBadge}`,
         318,
-        41
+        38
       );
+
+      // Compact live alignment precision meter on right side of Sextant box
+      const meterX = 562;
+      const meterY = 30;
+      const meterW = 70;
+      const meterH = 8;
+      const accuracyRatio = selected.locked ? 1 : Math.max(0, 1 - diff / 90);
+      ctx.fillStyle = '#050b16';
+      ctx.fillRect(meterX, meterY, meterW, meterH);
+      ctx.fillStyle = selected.locked ? '#58e69a' : inZone ? '#f5d787' : '#6ee7e0';
+      ctx.fillRect(meterX, meterY, meterW * accuracyRatio, meterH);
+      ctx.strokeStyle = 'rgba(200, 155, 60, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(meterX, meterY, meterW, meterH);
     }
 
     // 3. Unstable Tile Countdown OR Position readout
@@ -145,9 +161,11 @@ export class HudRenderer {
     ctx.fillStyle = '#f5d787';
     ctx.fillText(`SCORE ${Math.max(0, Math.round(score))}`, 918, 41);
 
-    // 5. Mute & Pause Buttons
-    this._drawHudButton(ctx, this.muteBtnRect, muted ? 'MUTE' : 'SFX');
-    this._drawHudButton(ctx, this.pauseBtnRect, 'PAUSE');
+    // 5. Mute & Pause Buttons with hover feedback
+    const muteHovered = pointInRect(mouseX, mouseY, this.muteBtnRect);
+    const pauseHovered = pointInRect(mouseX, mouseY, this.pauseBtnRect);
+    this._drawHudButton(ctx, this.muteBtnRect, muted ? 'MUTE' : 'SFX', muteHovered);
+    this._drawHudButton(ctx, this.pauseBtnRect, 'PAUSE', pauseHovered);
 
     // Bottom hint / feedback banner
     const botGrad = ctx.createLinearGradient(0, LOGICAL_HEIGHT - 44, 0, LOGICAL_HEIGHT);
@@ -179,7 +197,7 @@ export class HudRenderer {
     ctx.fillStyle = '#9eb0c9';
     ctx.font = '500 11px "JetBrains Mono", monospace';
     ctx.fillText(
-      'WASD/Arrows: Move | Drag or Q/E: Rotate Arm | Space: Lock/Confirm | R: Restart | Esc: Pause',
+      'Shift: Slow | Drag or Q/E: Arm | 1-4: Select | Space: Confirm | R: Restart | Esc: Pause',
       LOGICAL_WIDTH - 16,
       LOGICAL_HEIGHT - 18
     );
@@ -197,10 +215,10 @@ export class HudRenderer {
     ctx.stroke();
   }
 
-  _drawHudButton(ctx, rect, label) {
-    ctx.fillStyle = '#182b4d';
-    ctx.strokeStyle = '#c89b3c';
-    ctx.lineWidth = 1.5;
+  _drawHudButton(ctx, rect, label, hovered = false) {
+    ctx.fillStyle = hovered ? '#243e6c' : '#182b4d';
+    ctx.strokeStyle = hovered ? '#f5d787' : '#c89b3c';
+    ctx.lineWidth = hovered ? 1.8 : 1.5;
     ctx.beginPath();
     ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 5);
     ctx.fill();

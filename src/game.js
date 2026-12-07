@@ -396,6 +396,8 @@ export class Game {
         muted: this.audio.muted,
         toastText: this.toastText,
         toastTimer: this.toastTimer,
+        mouseX: this.input.mouseX,
+        mouseY: this.input.mouseY,
       });
     } else {
       // Animated ambient orrery backdrop for Menu / Level Select / Manual / Settings
