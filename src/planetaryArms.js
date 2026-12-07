@@ -23,9 +23,11 @@ export class PlanetaryArmManager {
       cycleOffset: cfg.cycleOffset ?? 0,
       currentAngularVel: cfg.progradeSpeed ?? 1.05,
       phaseLabel: 'PROGRADE',
+      phaseProgress: 0,
       isReversingSoon: false,
       elapsed: cfg.cycleOffset ?? 0,
       wasRetrograde: false,
+      trail: [],
     }));
   }
 
@@ -46,22 +48,26 @@ export class PlanetaryArmManager {
       if (c < tPro) {
         targetVel = arm.progradeSpeed;
         arm.phaseLabel = 'PROGRADE';
+        arm.phaseProgress = c / Math.max(0.01, arm.progradeDuration);
         if (tPro - c <= 0.8) arm.isReversingSoon = true;
       } else if (c < tTrans1) {
         const u = clamp((c - tPro) / arm.transitionDuration, 0, 1);
         const smooth = u * u * (3 - 2 * u);
         targetVel = arm.progradeSpeed + (arm.retrogradeSpeed - arm.progradeSpeed) * smooth;
         arm.phaseLabel = 'REVERSING';
+        arm.phaseProgress = u;
         arm.isReversingSoon = true;
       } else if (c < tRetro) {
         targetVel = arm.retrogradeSpeed;
         arm.phaseLabel = 'RETROGRADE';
+        arm.phaseProgress = (c - tTrans1) / Math.max(0.01, arm.retrogradeDuration);
         if (tRetro - c <= 0.8) arm.isReversingSoon = true;
       } else {
         const u = clamp((c - tRetro) / arm.transitionDuration, 0, 1);
         const smooth = u * u * (3 - 2 * u);
         targetVel = arm.retrogradeSpeed + (arm.progradeSpeed - arm.retrogradeSpeed) * smooth;
         arm.phaseLabel = 'RESUMING';
+        arm.phaseProgress = u;
         arm.isReversingSoon = true;
       }
 
@@ -73,6 +79,12 @@ export class PlanetaryArmManager {
 
       arm.currentAngularVel = targetVel;
       arm.angle += arm.currentAngularVel * dt;
+
+      if (dt > 0) {
+        const pos = this.getPlanetPos(arm);
+        arm.trail.push(pos);
+        if (arm.trail.length > 7) arm.trail.shift();
+      }
     }
   }
 
@@ -177,7 +189,7 @@ export class PlanetaryArmManager {
       ctx.stroke();
       ctx.restore();
 
-      // Central brass pedestal hub (safe visual anchor)
+      // Central brass pedestal hub (safe visual anchor) + phase countdown ring
       ctx.fillStyle = '#3c2b14';
       ctx.strokeStyle = '#c89b3c';
       ctx.lineWidth = 2.4;
@@ -186,12 +198,37 @@ export class PlanetaryArmManager {
       ctx.fill();
       ctx.stroke();
 
+      const remainingRatio = Math.max(0, 1 - (arm.phaseProgress || 0));
+      ctx.strokeStyle = arm.isReversingSoon ? '#ffb347' : isRetro ? '#ff7c9d' : '#6ee7e0';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(
+        arm.pivotX,
+        arm.pivotY,
+        24,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * remainingRatio
+      );
+      ctx.stroke();
+
       // Retrograde badge on hub
       ctx.font = '700 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = isRetro ? '#ff8aa8' : arm.isReversingSoon ? '#ffb347' : '#f5d787';
       ctx.fillText(isRetro ? 'RETRO' : 'PRO', arm.pivotX, arm.pivotY);
+
+      // Orbital wake trail behind planet sphere
+      for (let t = 0; t < arm.trail.length; t++) {
+        const pt = arm.trail[t];
+        const frac = (t + 1) / arm.trail.length;
+        ctx.fillStyle = isRetro
+          ? `rgba(255, 110, 145, ${frac * 0.22})`
+          : `rgba(245, 215, 135, ${frac * 0.2})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, arm.planetRadius * (0.35 + 0.4 * frac), 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Orbiting celestial planet sphere + ring
       const planetGrad = ctx.createRadialGradient(
