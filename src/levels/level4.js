@@ -155,14 +155,25 @@ export function createLevel4() {
       },
     ],
 
+    annotations: [
+      { x: 600, y: 176, text: '3-TILE CAUSEWAY · 2.0s', color: 'rgba(255, 179, 71, 0.8)' },
+      { x: 912, y: 482, text: 'TIMED RETRO CROSSING', color: 'rgba(255, 120, 150, 0.78)' },
+    ],
+
     getTutorialHint(state) {
-      if (!state.sextant.allAligned()) {
-        return 'CHART IV: Align Chronos I, Pendulum II, and Escapement III to chart the tidal spans.';
+      const nextArm = state.sextant.arms.find((a) => !a.locked);
+      if (nextArm) {
+        return `CHART IV: Align ${nextArm.name.toUpperCase()} (${Math.round(
+          nextArm.angle
+        )}° → ${nextArm.targetAngle}°) to open the tidal spans.`;
       }
       if (state.player.x < 680) {
         return 'Ascend Chrono Pier past the retrograde arm and dash across all 3 unstable tiles without pausing!';
       }
-      return 'Time the eastern retrograde arm before crossing the lower unstable tiles to East Bastion.';
+      if (state.player.x < 960) {
+        return 'Descend Anchor Drop, evade the South Anchor shoal, and time the eastern arm before crossing!';
+      }
+      return 'Ascend East Bastion past the patrolling shoal and cross Chrono Span to the Sanctum!';
     },
   };
 }
