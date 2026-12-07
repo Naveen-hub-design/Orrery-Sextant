@@ -19,6 +19,7 @@ export class Player {
     this.wakeTimer = 0;
     this.alive = true;
     this.onTileId = null;
+    this.precisionMode = false;
   }
 
   reset(x, y) {
@@ -33,38 +34,48 @@ export class Player {
     this.wakeTimer = 0;
     this.alive = true;
     this.onTileId = null;
+    this.precisionMode = false;
   }
 
   update(dt, input, calibrationLocked, worldQuery, particles) {
     if (!this.alive) return;
 
-    this.propellerPhase += dt * 11;
+    const speedRatio = Math.min(1, Math.hypot(this.vx, this.vy) / this.speed);
+    this.propellerPhase += dt * (8 + speedRatio * 14);
 
     let moveX = 0;
     let moveY = 0;
+    this.precisionMode = Boolean(input.isPrecisionHeld && input.isPrecisionHeld());
 
     if (!calibrationLocked) {
-      if (input.isDown('KeyW') || input.isDown('ArrowUp')) moveY -= 1;
-      if (input.isDown('KeyS') || input.isDown('ArrowDown')) moveY += 1;
-      if (input.isDown('KeyA') || input.isDown('ArrowLeft')) moveX -= 1;
-      if (input.isDown('KeyD') || input.isDown('ArrowRight')) moveX += 1;
+      if (input.getMoveAxes) {
+        const axes = input.getMoveAxes();
+        moveX = axes.x;
+        moveY = axes.y;
+      } else {
+        if (input.isDown('KeyW') || input.isDown('ArrowUp')) moveY -= 1;
+        if (input.isDown('KeyS') || input.isDown('ArrowDown')) moveY += 1;
+        if (input.isDown('KeyA') || input.isDown('ArrowLeft')) moveX -= 1;
+        if (input.isDown('KeyD') || input.isDown('ArrowRight')) moveX += 1;
+        const len = Math.hypot(moveX, moveY);
+        if (len > 0) {
+          moveX /= len;
+          moveY /= len;
+        }
+      }
     }
 
-    const len = Math.hypot(moveX, moveY);
-    if (len > 0) {
-      moveX /= len;
-      moveY /= len;
-    }
-
-    const targetVx = moveX * this.speed;
-    const targetVy = moveY * this.speed;
-    const accel = len > 0 ? 15 : 13;
+    const activeSpeed = this.precisionMode ? this.speed * 0.55 : this.speed;
+    const targetVx = moveX * activeSpeed;
+    const targetVy = moveY * activeSpeed;
+    const hasInput = Math.hypot(moveX, moveY) > 0;
+    const accel = hasInput ? 16 : 13;
     const blend = 1 - Math.exp(-accel * dt);
 
     this.vx += (targetVx - this.vx) * blend;
     this.vy += (targetVy - this.vy) * blend;
 
-    if (Math.hypot(this.vx, this.vy) < 2 && len === 0) {
+    if (Math.hypot(this.vx, this.vy) < 2 && !hasInput) {
       this.vx = 0;
       this.vy = 0;
     }
@@ -134,7 +145,7 @@ export class Player {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    // Calibration lock aura when adjusting sextant with keyboard
+    // Calibration lock or precision-steer aura
     if (calibrationLocked) {
       ctx.save();
       ctx.strokeStyle = 'rgba(245, 215, 135, 0.75)';
@@ -142,6 +153,14 @@ export class Player {
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.arc(0, 0, this.radius + 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (this.precisionMode) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 231, 224, 0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }

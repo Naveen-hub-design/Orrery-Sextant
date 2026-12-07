@@ -89,6 +89,25 @@ export class InputManager {
     return this.keysDown.has(code);
   }
 
+  isPrecisionHeld() {
+    return this.isDown('ShiftLeft') || this.isDown('ShiftRight');
+  }
+
+  getMoveAxes() {
+    let x = 0;
+    let y = 0;
+    if (this.isDown('KeyW') || this.isDown('ArrowUp')) y -= 1;
+    if (this.isDown('KeyS') || this.isDown('ArrowDown')) y += 1;
+    if (this.isDown('KeyA') || this.isDown('ArrowLeft')) x -= 1;
+    if (this.isDown('KeyD') || this.isDown('ArrowRight')) x += 1;
+    const len = Math.hypot(x, y);
+    if (len > 0) {
+      x /= len;
+      y /= len;
+    }
+    return { x, y, active: len > 0 };
+  }
+
   wasPressed(code) {
     return this.keysJustPressed.has(code);
   }
