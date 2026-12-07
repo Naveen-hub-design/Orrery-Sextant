@@ -37,6 +37,7 @@ export class SextantNetwork {
     }));
 
     this.selectedArmId = this.arms.length > 0 ? this.arms[0].id : null;
+    this.hoveredArmId = null;
     this.draggingArmId = null;
     this.failedAttempts = 0;
     this.totalAttempts = 0;
@@ -138,6 +139,9 @@ export class SextantNetwork {
   update(dt, input, calibrationLocked, callbacks) {
     const { audio, particles, onArmLocked, onMisalignedConfirm } = callbacks;
     this._updateWorldPivots();
+
+    const hovered = this._hitTestArm(input.mouseX, input.mouseY);
+    this.hoveredArmId = hovered ? hovered.id : null;
 
     // Mouse click to select or begin dragging an arm
     if (input.mouseJustPressed) {
@@ -395,15 +399,39 @@ export class SextantNetwork {
       ctx.fill();
       ctx.stroke();
 
-      // Selection halo on active arm handle & pivot
-      if (isSelected && !arm.locked) {
-        ctx.strokeStyle = '#6ee7e0';
-        ctx.lineWidth = 1.8;
+      // Selection & hover halos on arm handle
+      if ((isSelected || arm.id === this.hoveredArmId) && !arm.locked) {
+        ctx.strokeStyle = isSelected ? '#6ee7e0' : 'rgba(245, 215, 135, 0.75)';
+        ctx.lineWidth = isSelected ? 1.8 : 1.3;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.arc(tip.x, tip.y, 16 + Math.sin(timeSec * 5) * 1.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
+      }
+
+      // Dwell-lock progress arc around pivot when arm is held inside tolerance
+      if (!arm.locked && arm.dwellTimer > 0) {
+        const lockProgress = Math.min(1, arm.dwellTimer / 0.35);
+        ctx.strokeStyle = '#58e69a';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(
+          arm.pivotX,
+          arm.pivotY,
+          dialRadius + 6,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * lockProgress
+        );
+        ctx.stroke();
+      } else if (!arm.locked && nearZone) {
+        // Proximity glow arc when approaching target angle
+        const closeness = Math.max(0, 1 - diff / 26);
+        ctx.strokeStyle = `rgba(255, 179, 71, ${0.25 + closeness * 0.5})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(arm.pivotX, arm.pivotY, dialRadius + 5, currentRad - 0.28, currentRad + 0.28);
+        ctx.stroke();
       }
 
       // Live angle badge near pivot
