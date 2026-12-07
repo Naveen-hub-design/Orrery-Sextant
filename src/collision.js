@@ -44,8 +44,20 @@ export function circleIntersectsRect(cx, cy, r, rect) {
   return distSq(cx, cy, closestX, closestY) <= r * r;
 }
 
-export function pointInRect(px, py, rect) {
-  return px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
+export function pointInRect(px, py, rect, margin = 0) {
+  return (
+    px >= rect.x - margin &&
+    px <= rect.x + rect.w + margin &&
+    py >= rect.y - margin &&
+    py <= rect.y + rect.h + margin
+  );
+}
+
+export function isPointInAnyRect(px, py, rects, margin = 0) {
+  for (let i = 0; i < rects.length; i++) {
+    if (pointInRect(px, py, rects[i], margin)) return true;
+  }
+  return false;
 }
 
 /**
@@ -87,17 +99,23 @@ export function resolveCircleRect(cx, cy, r, rect) {
 }
 
 /**
- * Shortest distance from point (px, py) to segment (x1, y1)-(x2, y2).
+ * Closest point and shortest distance from point (px, py) to segment (x1, y1)-(x2, y2).
  */
-export function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+export function pointToSegmentClosest(px, py, x1, y1, x2, y2) {
   const vx = x2 - x1;
   const vy = y2 - y1;
   const lenSq = vx * vx + vy * vy;
-  if (lenSq < 1e-6) return Math.sqrt(distSq(px, py, x1, y1));
+  if (lenSq < 1e-6) {
+    return { x: x1, y: y1, dist: Math.sqrt(distSq(px, py, x1, y1)) };
+  }
   const t = clamp(((px - x1) * vx + (py - y1) * vy) / lenSq, 0, 1);
   const projX = x1 + t * vx;
   const projY = y1 + t * vy;
-  return Math.sqrt(distSq(px, py, projX, projY));
+  return { x: projX, y: projY, dist: Math.sqrt(distSq(px, py, projX, projY)) };
+}
+
+export function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+  return pointToSegmentClosest(px, py, x1, y1, x2, y2).dist;
 }
 
 export function circleIntersectsCapsule(cx, cy, cr, x1, y1, x2, y2, capsuleRadius) {

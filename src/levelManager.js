@@ -1,4 +1,4 @@
-import { circleIntersectsCircle, pointInRect } from './collision.js';
+import { circleIntersectsCircle, isPointInAnyRect, pointInRect } from './collision.js';
 import { SextantNetwork } from './sextant.js';
 import { ShoalManager } from './shoals.js';
 import { UnstableTileManager } from './tiles.js';
@@ -72,9 +72,7 @@ export class LevelManager {
 
   hasSolidDeckOrLane(px, py) {
     if (!this.level) return false;
-    for (let i = 0; i < this.level.solidDecks.length; i++) {
-      if (pointInRect(px, py, this.level.solidDecks[i])) return true;
-    }
+    if (isPointInAnyRect(px, py, this.level.solidDecks)) return true;
     for (let i = 0; i < this.level.seaLanes.length; i++) {
       const lane = this.level.seaLanes[i];
       if (lane.active && pointInRect(px, py, lane)) return true;
