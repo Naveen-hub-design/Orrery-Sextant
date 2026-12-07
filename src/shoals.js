@@ -22,6 +22,7 @@ export class ShoalManager {
       x: 0,
       y: 0,
       spin: 0,
+      trail: [],
     }));
     this.update(0);
   }
@@ -40,6 +41,11 @@ export class ShoalManager {
         const t = 0.5 - 0.5 * Math.cos(s.phase);
         s.x = s.x1 + (s.x2 - s.x1) * t;
         s.y = s.y1 + (s.y2 - s.y1) * t;
+      }
+
+      if (dt > 0) {
+        s.trail.push({ x: s.x, y: s.y });
+        if (s.trail.length > 6) s.trail.shift();
       }
     }
   }
@@ -88,6 +94,16 @@ export class ShoalManager {
       const s = this.shoals[i];
       const pulse = 0.7 + 0.3 * Math.sin(timeSec * 6 + i);
 
+      // Motion trail wake
+      for (let t = 0; t < s.trail.length; t++) {
+        const pt = s.trail[t];
+        const alpha = ((t + 1) / s.trail.length) * 0.16;
+        ctx.fillStyle = `rgba(255, 92, 87, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, s.radius * (0.45 + 0.35 * ((t + 1) / s.trail.length)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.save();
       ctx.translate(s.x, s.y);
 
@@ -101,6 +117,7 @@ export class ShoalManager {
       ctx.fill();
 
       // Rotating spiked reef star
+      ctx.save();
       ctx.rotate(s.spin);
       const spikes = 9;
       ctx.fillStyle = '#5f252b';
@@ -118,11 +135,24 @@ export class ShoalManager {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
+
+      // Counter-rotating inner brass gear ring
+      ctx.save();
+      ctx.rotate(-s.spin * 1.6);
+      ctx.strokeStyle = 'rgba(245, 215, 135, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(0, 0, s.radius * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
 
       // Inner copper rivet core
       ctx.fillStyle = '#b8683c';
       ctx.beginPath();
-      ctx.arc(0, 0, s.radius * 0.36, 0, Math.PI * 2);
+      ctx.arc(0, 0, s.radius * 0.34, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ff9a8d';
       ctx.beginPath();
