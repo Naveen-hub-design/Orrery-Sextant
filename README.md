@@ -27,6 +27,7 @@ Then open the printed `localhost` URL in your browser.
 
 ### Keyboard
 - **`W` / `A` / `S` / `D`** or **Arrow Keys**: Steer the brass explorer vessel across decks and active sea lanes.
+- **`Shift`**: Hold while steering for precision low-speed navigation (`0.55x` speed) around tight shoals and planetary arms.
 - **`Q` / `E`**: Rotate the currently selected sextant arm counterclockwise / clockwise at any time without interrupting movement.
 - **`1` / `2` / `3` / `4`** or **`Tab`**: Cycle or select individual epicycle sextant arms.
 - **`Space`**:
@@ -51,12 +52,13 @@ Then open the printed `localhost` URL in your browser.
 - `src/sextant.js`: Interconnected epicycle-arm sextant network (`parentId` chaining, graduated degree rings, tolerance detection, sighting beams, and safe sea lane unlocking).
 - `src/shoals.js`: Moving reef shoal hazards patrolling predictable linear and elliptical tracks.
 - `src/tiles.js`: Exact `2.0`-second delta-time unstable floor tile countdown, trembling fissure animations, shrinking radial/square indicators, and collapse/escape detection.
-- `src/planetaryArms.js`: Level 2 orbital planetary booms with telegraphed prograde-to-retrograde reversals and capsule collision checks.
-- `src/player.js`: Smooth acceleration/damping explorer movement, solid deck/lane support checks, and active barrier collision resolution.
-- `src/levelManager.js` & `src/levels/level1.js`, `level2.js`: Level definitions and deterministic reset/progression logic.
-- `src/hud.js` & `src/ui.js`: Canvas-rendered HUD and DOM-based menu screens.
+- `src/planetaryArms.js`: Orbital planetary booms with telegraphed prograde-to-retrograde phase countdown rings, trails, and capsule collision checks.
+- `src/player.js`: Smooth acceleration/damping explorer movement, `Shift` precision steering, solid deck/lane support checks, and active barrier collision resolution.
+- `src/levelManager.js` & `src/levels/level1.js`–`level5.js`: Five level definitions, floor annotations, and deterministic reset/progression logic.
+- `src/progression.js`: Strict sequential level unlocking and `localStorage` persistence (highest unlocked chart, completed charts, best scores, and best completion times).
+- `src/hud.js` & `src/ui.js`: Canvas-rendered HUD (with alignment precision meter & interactive buttons) and DOM-based menu screens.
 - `src/audio.js`: Procedural Web Audio API synthesizer for ambient celestial music and mechanical/navigation SFX with separate volume controls.
-- `src/particles.js`: Twinkling starfield, engine wake, alignment sparks, and collapse debris.
+- `src/particles.js`: Twinkling starfield, drifting brass dust motes, engine wake, shockwave rings, alignment sparks, and collapse debris.
 
 ---
 
@@ -70,8 +72,15 @@ Then open the printed `localhost` URL in your browser.
   - **Chart V — Grand Astrolabe Finale**: 4 coupled arms, dual tile gauntlets, 4 shoals, and twin retrograde planetary sweeps leading to the Celestial Crown.
 - **Genuine Sextant Progression**: Unaligned sea lanes remain blocked by Astral Reef Barriers until their linked epicycle arms are calibrated within `±5.5°`.
 - **Exact 2.0-Second Tile Collapse**: Uses delta-time accumulation with visible countdown ring, shrinking square frame, HUD alert bar, and audio warning ticks.
-- **Full Game States & Scoring**: Main menu, level select with best scores, interactive manual, audio/shake settings, pause menu, win/victory statistics (time, accuracy, collapses avoided, score), and failure reason reporting.
+- **Full Game States & Scoring**: Main menu with campaign mastery badge, 5-chart level select with summary stats and locked/unlocked/completed states, interactive manual, audio/shake settings (with two-click campaign reset), pause menu, win/victory statistics (time, accuracy, collapses avoided, score), and failure reason reporting.
 - **Procedural Web Audio**: Zero external asset dependencies; handles browser autoplay restrictions gracefully.
+- **Performance Optimization**: Cached static celestial backdrop canvas and O(1) pooled particle updates.
+
+---
+
+## Repository
+
+Source repository: https://github.com/Naveen-hub-design/Orrery-Sextant
 
 ---
 

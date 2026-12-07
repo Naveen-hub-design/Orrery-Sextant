@@ -613,6 +613,18 @@ kbd {
   }
 }
 
+@media (max-height: 760px) {
+  .ui-panel {
+    padding: 20px 26px;
+  }
+  .panel-header {
+    margin-bottom: 12px;
+  }
+  .level-card {
+    padding: 11px 13px;
+  }
+}
+
 @media (max-width: 720px) {
   .level-cards,
   .level-cards.five-charts,

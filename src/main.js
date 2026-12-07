@@ -21,9 +21,9 @@ function resizeCanvas() {
     displayW = vh * targetAspect;
   }
 
-  // Slight padding around shell
-  displayW = Math.floor(displayW * 0.98);
-  displayH = Math.floor(displayH * 0.98);
+  // Slight padding around shell with safe minimum floor
+  displayW = Math.max(320, Math.floor(displayW * 0.98));
+  displayH = Math.max(180, Math.floor(displayH * 0.98));
 
   canvas.style.width = `${displayW}px`;
   canvas.style.height = `${displayH}px`;
@@ -35,6 +35,9 @@ function resizeCanvas() {
 
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvas);
+}
 
 const game = new Game(canvas);
 
