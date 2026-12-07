@@ -4,7 +4,7 @@ export function createLevel5() {
     code: 'CHART V',
     name: 'GRAND ASTROLABE FINALE',
     subtitle: 'Conquer every instrument: four coupled arms, reversing planetary booms, dense shoals, and dual tile gauntlets.',
-    parTime: 95,
+    parTime: 100,
     playerStart: { x: 95, y: 204 },
     goal: { x: 1191, y: 515, radius: 34, label: 'CELESTIAL CROWN' },
 
@@ -168,9 +168,18 @@ export function createLevel5() {
       },
     ],
 
+    annotations: [
+      { x: 238, y: 150, text: 'OPENING 2.0s BRIDGE', color: 'rgba(255, 179, 71, 0.8)' },
+      { x: 996, y: 306, text: 'FINAL 2.0s DROP', color: 'rgba(255, 179, 71, 0.8)' },
+      { x: 1102, y: 578, text: 'TIME CROWN SWEEP', color: 'rgba(255, 120, 150, 0.8)' },
+    ],
+
     getTutorialHint(state) {
-      if (!state.sextant.allAligned()) {
-        return 'CHART V FINALE: Align all 4 coupled sextant arms (keys 1-4 or drag) before embarking!';
+      const nextArm = state.sextant.arms.find((a) => !a.locked);
+      if (nextArm) {
+        return `CHART V FINALE: Align ${nextArm.name.toUpperCase()} (${Math.round(
+          nextArm.angle
+        )}° → ${nextArm.targetAngle}°) to unlock its gateway.`;
       }
       if (state.player.x < 570) {
         return 'Dash across the opening 2.0s tiles, slip past the bastion shoal, and enter the Grand Orrery.';
