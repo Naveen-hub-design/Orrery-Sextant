@@ -6,6 +6,7 @@ export class ParticleSystem {
   constructor() {
     this.particles = [];
     this.rings = [];
+    this.maxParticles = 260;
     this.ambientStars = [];
     this.ambientMotes = [];
     this._initAmbientStars();
@@ -57,6 +58,7 @@ export class ParticleSystem {
 
   emitBurst(x, y, color, count = 16, speedMin = 40, speedMax = 150, life = 0.65, size = 3.2) {
     for (let i = 0; i < count; i++) {
+      if (this.particles.length >= this.maxParticles) break;
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
       const speed = speedMin + Math.random() * (speedMax - speedMin);
       this.particles.push({
@@ -74,6 +76,7 @@ export class ParticleSystem {
   }
 
   emitWake(x, y, vx, vy, color = '#6ee7e0') {
+    if (this.particles.length >= this.maxParticles) return;
     this.particles.push({
       x: x + (Math.random() - 0.5) * 6,
       y: y + (Math.random() - 0.5) * 6,
@@ -104,7 +107,8 @@ export class ParticleSystem {
     for (let i = this.rings.length - 1; i >= 0; i--) {
       this.rings[i].life -= dt;
       if (this.rings[i].life <= 0) {
-        this.rings.splice(i, 1);
+        const last = this.rings.pop();
+        if (i < this.rings.length) this.rings[i] = last;
       }
     }
 
@@ -112,7 +116,8 @@ export class ParticleSystem {
       const p = this.particles[i];
       p.life -= dt;
       if (p.life <= 0) {
-        this.particles.splice(i, 1);
+        const last = this.particles.pop();
+        if (i < this.particles.length) this.particles[i] = last;
         continue;
       }
       const damp = Math.pow(p.drag, dt * 60);

@@ -38,6 +38,7 @@ export class Game {
     this.failureCount = 0;
     this.toastText = '';
     this.toastTimer = 0;
+    this._backdropCanvas = this._buildBackdropCache();
 
     this.ui = new UIManager(this.audio, {
       onPlayCampaign: () => this.startLevel(this.progression.highestUnlockedLevel),
@@ -422,7 +423,18 @@ export class Game {
     ctx.restore();
   }
 
-  _renderBackdrop(ctx) {
+  _buildBackdropCache() {
+    if (typeof document === 'undefined') return null;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = LOGICAL_WIDTH;
+    offscreen.height = LOGICAL_HEIGHT;
+    const octx = offscreen.getContext('2d');
+    if (!octx) return null;
+    this._drawBackdropTo(octx);
+    return offscreen;
+  }
+
+  _drawBackdropTo(ctx) {
     const bg = ctx.createRadialGradient(640, 360, 40, 640, 360, 780);
     bg.addColorStop(0, '#0f2040');
     bg.addColorStop(0.6, '#081226');
@@ -458,6 +470,14 @@ export class Game {
       ctx.stroke();
     });
     ctx.restore();
+  }
+
+  _renderBackdrop(ctx) {
+    if (this._backdropCanvas) {
+      ctx.drawImage(this._backdropCanvas, 0, 0);
+    } else {
+      this._drawBackdropTo(ctx);
+    }
   }
 
   _renderMenuOrrery(ctx) {
