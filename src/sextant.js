@@ -215,8 +215,13 @@ export class SextantNetwork {
       const arm = this.arms[i];
       if (arm.locked) continue;
 
+      const wasInZone = arm.inZone;
       const alignedNow = this.isArmAligned(arm);
       arm.inZone = alignedNow;
+
+      if (!wasInZone && alignedNow && audio.playZoneEnter) {
+        audio.playZoneEnter();
+      }
 
       if (alignedNow && this.draggingArmId !== arm.id) {
         arm.dwellTimer += dt;
@@ -244,7 +249,8 @@ export class SextantNetwork {
       return true;
     } else {
       this.failedAttempts += 1;
-      audio.playGearTick(0.55);
+      if (audio.playMisalignedBuzz) audio.playMisalignedBuzz();
+      else audio.playGearTick(0.55);
       if (onMisalignedConfirm) onMisalignedConfirm(selected);
       return false;
     }

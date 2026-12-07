@@ -133,8 +133,14 @@ export class Game {
       return;
     }
 
+    const idx = this.levelManager.currentLevelIndex;
+    const isLast = idx >= this.levelManager.levelCount - 1;
     const lvl = this.levelManager.level;
-    this.audio.playLevelComplete();
+    if (isLast && this.audio.playVictoryFanfare) {
+      this.audio.playVictoryFanfare();
+    } else {
+      this.audio.playLevelComplete();
+    }
     this.particles.emitBurst(this.player.x, this.player.y, '#58e69a', 36, 60, 220, 1.0, 4);
     this.particles.emitBurst(lvl.goal.x, lvl.goal.y, '#f5d787', 28, 40, 180, 0.9, 3.5);
 
@@ -152,10 +158,8 @@ export class Game {
     );
 
     const finalScore = Math.round(this.score + timeBonus + escapeBonus + accuracy * 3);
-    const idx = this.levelManager.currentLevelIndex;
     this.progression.recordLevelCompletion(idx, this.elapsedTime, finalScore);
 
-    const isLast = idx >= this.levelManager.levelCount - 1;
     this.setState(isLast ? GAME_STATES.VICTORY : GAME_STATES.LEVEL_COMPLETE, {
       levelName: lvl.name,
       nextLevelCode: !isLast ? `CHART ${['I', 'II', 'III', 'IV', 'V'][idx + 1]}` : null,
@@ -252,7 +256,11 @@ export class Game {
         this.calibrationLocked = false;
       } else {
         this.calibrationLocked = !this.calibrationLocked;
-        this.audio.playSelectArm();
+        if (this.audio.playCalibrationToggle) {
+          this.audio.playCalibrationToggle(this.calibrationLocked);
+        } else {
+          this.audio.playSelectArm();
+        }
         if (this.calibrationLocked) {
           this.showToast('CALIBRATION LOCK: A/D or Arrows rotate arm · Space to exit', 1.8);
         }
