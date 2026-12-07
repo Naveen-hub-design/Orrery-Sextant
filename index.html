@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orrery Sextant — Celestial Brass Arcade Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="Orrery Sextant Game Canvas"></canvas>
+
+    <!-- Atmospheric vignette and UI overlay layer -->
+    <div id="ui-overlay" aria-live="polite">
+      <!-- MAIN MENU -->
+      <section id="screen-menu" class="ui-panel menu-panel active">
+        <div class="brass-crest">
+          <div class="crest-ring"></div>
+          <span class="crest-eyebrow">CELESTIAL NAVIGATION INSTRUMENT</span>
+          <h1 class="game-title">ORRERY SEXTANT</h1>
+          <p class="game-subtitle">Chart safe sea lanes through brass epicycles, moving shoals, and collapsing time-tiles.</p>
+        </div>
+
+        <nav class="menu-actions" aria-label="Main Menu">
+          <button id="btn-play" class="brass-btn primary" type="button">
+            <span class="btn-ornament">&#9670;</span>
+            <span>EMBARK VOYAGE</span>
+          </button>
+          <button id="btn-levels" class="brass-btn" type="button">CHART SELECTION</button>
+          <button id="btn-howto" class="brass-btn" type="button">NAVIGATOR'S MANUAL</button>
+          <button id="btn-settings" class="brass-btn" type="button">INSTRUMENT SETTINGS</button>
+        </nav>
+
+        <div class="menu-footer">
+          <button id="btn-quick-mute" class="icon-pill" type="button" title="Toggle Audio">
+            <span id="quick-mute-icon">&#128266;</span>
+            <span id="quick-mute-label">AUDIO: ON</span>
+          </button>
+          <span class="version-tag">1280&times;720 &middot; WASD / ARROWS + MOUSE</span>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT -->
+      <section id="screen-levels" class="ui-panel modal-panel wide">
+        <div class="panel-header">
+          <span class="panel-kicker">CELESTIAL CHARTS</span>
+          <h2>SELECT EXPEDITION</h2>
+        </div>
+        <div id="level-lock-notice" class="lock-notice" role="status" aria-live="polite"></div>
+        <div class="level-cards five-charts">
+          <article class="level-card" data-level="0">
+            <div class="card-top-row">
+              <div class="level-badge">CHART I</div>
+              <span class="level-status-pill" id="status-level-0">UNLOCKED</span>
+            </div>
+            <h3>THE CELESTIAL CHAMBER</h3>
+            <p>Master epicycle sextant alignment, steer past drifting brass shoals, and cross 2-second unstable floor tiles.</p>
+            <ul class="level-specs">
+              <li>2 Interconnected Sextant Arms</li>
+              <li>Slow Patrol Shoals &amp; Tile Bridge</li>
+              <li>Difficulty: Introductory</li>
+            </ul>
+            <div class="level-best" id="best-level-0">Best: &mdash;</div>
+            <button class="brass-btn primary launch-level-btn" data-level="0" type="button">LAUNCH CHART I</button>
+          </article>
+
+          <article class="level-card" data-level="1">
+            <div class="card-top-row">
+              <div class="level-badge">CHART II</div>
+              <span class="level-status-pill" id="status-level-1">LOCKED</span>
+            </div>
+            <h3>RETROGRADE GAUNTLET</h3>
+            <p>Navigate coupled epicycle networks amidst reversing planetary arms, faster shoals, and an unstable causeway.</p>
+            <ul class="level-specs">
+              <li>3 Coupled Epicycle Arms</li>
+              <li>Retrograde Planetary Sweeps</li>
+              <li>Difficulty: Medium Challenge</li>
+            </ul>
+            <div class="level-best" id="best-level-1">Best: &mdash;</div>
+            <button class="brass-btn primary launch-level-btn" data-level="1" type="button">LOCKED</button>
+          </article>
+
+          <article class="level-card" data-level="2">
+            <div class="card-top-row">
+              <div class="level-badge">CHART III</div>
+              <span class="level-status-pill" id="status-level-2">LOCKED</span>
+            </div>
+            <h3>THE ECLIPTIC LABYRINTH</h3>
+            <p>Calibrate a four-arm chained epicycle network across serpentine meridians, vertical lanes, and shoals.</p>
+            <ul class="level-specs">
+              <li>4-Arm Triple Epicycle Chain</li>
+              <li>Serpentine Meridian &amp; Drop Tiles</li>
+              <li>Difficulty: Hard Navigation</li>
+            </ul>
+            <div class="level-best" id="best-level-2">Best: &mdash;</div>
+            <button class="brass-btn primary launch-level-btn" data-level="2" type="button">LOCKED</button>
+          </article>
+
+          <article class="level-card" data-level="3">
+            <div class="card-top-row">
+              <div class="level-badge">CHART IV</div>
+              <span class="level-status-pill" id="status-level-3">LOCKED</span>
+            </div>
+            <h3>TIDAL CHRONOMETER</h3>
+            <p>Thread 3-tile collapsing causeways amidst dense patrolling shoals and twin reversing planetary booms.</p>
+            <ul class="level-specs">
+              <li>5 Unstable Tiles &amp; 4 Shoals</li>
+              <li>Twin Retrograde Planetary Arms</li>
+              <li>Difficulty: High Pressure</li>
+            </ul>
+            <div class="level-best" id="best-level-3">Best: &mdash;</div>
+            <button class="brass-btn primary launch-level-btn" data-level="3" type="button">LOCKED</button>
+          </article>
+
+          <article class="level-card" data-level="4">
+            <div class="card-top-row">
+              <div class="level-badge">CHART V</div>
+              <span class="level-status-pill" id="status-level-4">LOCKED</span>
+            </div>
+            <h3>GRAND ASTROLABE FINALE</h3>
+            <p>Combine every mechanism: four coupled arms, dual tile gauntlets, elliptical shoals, and twin retrograde sweeps.</p>
+            <ul class="level-specs">
+              <li>4 Coupled Arms &amp; 4 Shoals</li>
+              <li>Full Gauntlet &amp; Crown Sanctum</li>
+              <li>Difficulty: Master Expedition</li>
+            </ul>
+            <div class="level-best" id="best-level-4">Best: &mdash;</div>
+            <button class="brass-btn primary launch-level-btn" data-level="4" type="button">LOCKED</button>
+          </article>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-levels-back" class="brass-btn secondary" type="button">RETURN TO BRIDGE</button>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY -->
+      <section id="screen-howto" class="ui-panel modal-panel wide">
+        <div class="panel-header">
+          <span class="panel-kicker">FIELD COMPENDIUM</span>
+          <h2>NAVIGATOR'S MANUAL</h2>
+        </div>
+        <div class="manual-grid">
+          <div class="manual-card">
+            <h3>1. VESSEL NAVIGATION</h3>
+            <p>Pilot the brass explorer across solid celestial decks and unlocked golden sea lanes to reach the Destination Gate.</p>
+            <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> <span>Steer Vessel</span></div>
+            <div class="key-row"><kbd>ESC</kbd> <span>Pause</span> &nbsp; <kbd>R</kbd> <span>Instant Restart</span></div>
+          </div>
+          <div class="manual-card">
+            <h3>2. SEXTANT ALIGNMENT</h3>
+            <p>Astral Reef Barriers block uncharted waters. Rotate each brass epicycle arm to match its golden target beacon (&plusmn;5&deg;) to open Safe Sea Lanes.</p>
+            <div class="key-row"><strong>Click &amp; Drag</strong> Arm <span>Direct Rotation</span></div>
+            <div class="key-row"><kbd>Q</kbd> / <kbd>E</kbd> or <kbd>Space</kbd> <span>Select / Calibration Lock</span></div>
+          </div>
+          <div class="manual-card">
+            <h3>3. UNSTABLE FLOOR TILES</h3>
+            <p>Cracked glass-brass tiles begin a strict <strong>2.0-second</strong> collapse timer the moment you step onto them. Escape onto solid ground before the ring closes!</p>
+          </div>
+          <div class="manual-card">
+            <h3>4. SHOALS &amp; RETROGRADE ARMS</h3>
+            <p>Avoid jagged moving shoals patrolling dotted tracks. In Chart II, watch planetary arm chevrons: they decelerate and reverse into <strong>retrograde</strong> sweeps.</p>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-howto-back" class="brass-btn secondary" type="button">RETURN</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="screen-settings" class="ui-panel modal-panel">
+        <div class="panel-header">
+          <span class="panel-kicker">ACOUSTIC &amp; INSTRUMENT CALIBRATION</span>
+          <h2>SETTINGS</h2>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>CELESTIAL MUSIC VOLUME</span>
+            <input id="slider-music" type="range" min="0" max="100" value="55" />
+            <span id="val-music" class="mono-val">55%</span>
+          </label>
+          <label class="setting-row">
+            <span>MECHANICAL SFX VOLUME</span>
+            <input id="slider-sfx" type="range" min="0" max="100" value="75" />
+            <span id="val-sfx" class="mono-val">75%</span>
+          </label>
+          <label class="setting-row toggle-row">
+            <span>MASTER MUTE</span>
+            <button id="btn-settings-mute" class="brass-btn small" type="button">UNMUTED</button>
+          </label>
+          <label class="setting-row toggle-row">
+            <span>SCREEN SHAKE FEEDBACK</span>
+            <button id="btn-settings-shake" class="brass-btn small" type="button">ENABLED</button>
+          </label>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-settings-back" class="brass-btn secondary" type="button">SAVE &amp; RETURN</button>
+        </div>
+      </section>
+
+      <!-- PAUSE MENU -->
+      <section id="screen-pause" class="ui-panel modal-panel compact">
+        <div class="panel-header">
+          <span class="panel-kicker">CHRONOMETER SUSPENDED</span>
+          <h2>PAUSED</h2>
+        </div>
+        <div class="menu-actions compact-actions">
+          <button id="btn-resume" class="brass-btn primary" type="button">RESUME VOYAGE</button>
+          <button id="btn-pause-restart" class="brass-btn" type="button">RESTART CHART (R)</button>
+          <button id="btn-pause-howto" class="brass-btn" type="button">CONTROLS</button>
+          <button id="btn-pause-settings" class="brass-btn" type="button">AUDIO SETTINGS</button>
+          <button id="btn-pause-menu" class="brass-btn secondary" type="button">MAIN MENU</button>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE / VICTORY -->
+      <section id="screen-win" class="ui-panel modal-panel">
+        <div class="panel-header">
+          <span id="win-kicker" class="panel-kicker">SAFE PASSAGE CHARTED</span>
+          <h2 id="win-title">CHART COMPLETE</h2>
+        </div>
+        <p id="win-subtitle" class="status-note">The celestial lane holds steady under your calibration.</p>
+        <div class="stats-grid" id="win-stats">
+          <div class="stat-box"><span>COMPLETION TIME</span><strong id="stat-time">00.0s</strong></div>
+          <div class="stat-box"><span>NAVIGATION ACCURACY</span><strong id="stat-accuracy">100%</strong></div>
+          <div class="stat-box"><span>COLLAPSES AVOIDED</span><strong id="stat-escapes">0</strong></div>
+          <div class="stat-box highlight"><span>EXPEDITION SCORE</span><strong id="stat-score">0</strong></div>
+        </div>
+        <div class="panel-footer dual-actions">
+          <button id="btn-next-level" class="brass-btn primary" type="button">NEXT CHART</button>
+          <button id="btn-win-replay" class="brass-btn" type="button">REPLAY CHART</button>
+          <button id="btn-win-menu" class="brass-btn secondary" type="button">MAIN MENU</button>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section id="screen-lose" class="ui-panel modal-panel compact">
+        <div class="panel-header">
+          <span class="panel-kicker danger">NAVIGATION FAILURE</span>
+          <h2>VESSEL LOST</h2>
+        </div>
+        <p id="lose-reason" class="failure-reason">Collision detected.</p>
+        <div class="stats-grid two-col">
+          <div class="stat-box"><span>ELAPSED TIME</span><strong id="lose-time">00.0s</strong></div>
+          <div class="stat-box"><span>SCORE</span><strong id="lose-score">0</strong></div>
+        </div>
+        <div class="panel-footer dual-actions">
+          <button id="btn-retry" class="brass-btn primary" type="button">RETRY CHART (R)</button>
+          <button id="btn-lose-menu" class="brass-btn secondary" type="button">MAIN MENU</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

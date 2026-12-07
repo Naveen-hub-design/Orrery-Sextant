@@ -1,0 +1,108 @@
+/**
+ * Lightweight delta-time particle system for atmospheric dust, alignment sparks,
+ * vessel wakes, and tile/collision debris.
+ */
+export class ParticleSystem {
+  constructor() {
+    this.particles = [];
+    this.ambientStars = [];
+    this._initAmbientStars();
+  }
+
+  _initAmbientStars() {
+    for (let i = 0; i < 85; i++) {
+      this.ambientStars.push({
+        x: Math.random() * 1280,
+        y: Math.random() * 720,
+        r: 0.6 + Math.random() * 1.6,
+        alpha: 0.2 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.6 + Math.random() * 1.6,
+      });
+    }
+  }
+
+  clearDynamic() {
+    this.particles.length = 0;
+  }
+
+  emitBurst(x, y, color, count = 16, speedMin = 40, speedMax = 150, life = 0.65, size = 3.2) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const speed = speedMin + Math.random() * (speedMax - speedMin);
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: size * (0.7 + Math.random() * 0.6),
+        color,
+        drag: 0.94,
+      });
+    }
+  }
+
+  emitWake(x, y, vx, vy, color = '#6ee7e0') {
+    this.particles.push({
+      x: x + (Math.random() - 0.5) * 6,
+      y: y + (Math.random() - 0.5) * 6,
+      vx: -vx * 0.18 + (Math.random() - 0.5) * 18,
+      vy: -vy * 0.18 + (Math.random() - 0.5) * 18,
+      life: 0.42,
+      maxLife: 0.42,
+      size: 2.4,
+      color,
+      drag: 0.92,
+    });
+  }
+
+  update(dt) {
+    for (let i = 0; i < this.ambientStars.length; i++) {
+      this.ambientStars[i].phase += dt * this.ambientStars[i].speed;
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      const damp = Math.pow(p.drag, dt * 60);
+      p.vx *= damp;
+      p.vy *= damp;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+
+  renderStars(ctx) {
+    ctx.save();
+    for (let i = 0; i < this.ambientStars.length; i++) {
+      const s = this.ambientStars[i];
+      const twinkle = 0.55 + 0.45 * Math.sin(s.phase);
+      ctx.globalAlpha = s.alpha * twinkle;
+      ctx.fillStyle = i % 5 === 0 ? '#f5d787' : '#d6e7ff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  renderParticles(ctx) {
+    ctx.save();
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
+      const t = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = t;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * t), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
