@@ -198,6 +198,18 @@ export class LevelManager {
       }
     }
 
+    // Optional engraved floor tutorial/navigation annotations
+    if (Array.isArray(this.level.annotations)) {
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < this.level.annotations.length; i++) {
+        const ann = this.level.annotations[i];
+        ctx.fillStyle = ann.color || 'rgba(110, 231, 224, 0.65)';
+        ctx.fillText(ann.text, ann.x, ann.y);
+      }
+      ctx.textAlign = 'left';
+    }
+
     // Active Astral Reef Barriers (blocking progression until sextant aligned)
     const blockers = this.getActiveBlockers();
     for (let i = 0; i < blockers.length; i++) {

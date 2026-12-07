@@ -83,16 +83,23 @@ export function createLevel1() {
 
     planetaryArms: [],
 
+    annotations: [
+      { x: 140, y: 440, text: 'START · WASD/ARROWS', color: 'rgba(110, 231, 224, 0.65)' },
+      { x: 985, y: 300, text: '2.0s TILE BRIDGE', color: 'rgba(255, 179, 71, 0.78)' },
+    ],
+
     getTutorialHint(state) {
       const arms = state.sextant.arms;
       if (!arms[0].locked) {
-        return 'TUTORIAL 1/4: Drag ALIDADE I with mouse (or press Q/E, or Space+A/D) to 315° to open Sea Lane I.';
+        const cur = Math.round(arms[0].angle);
+        return `TUTORIAL 1/4: Drag ALIDADE I (now ${cur}°) or press Q/E / Space+A/D to ${arms[0].targetAngle}° to open Sea Lane I.`;
       }
       if (!arms[1].locked) {
-        return 'TUTORIAL 2/4: Select EPICYCLE II (click or press 2) and align to 45° to open Sea Lane II.';
+        const cur = Math.round(arms[1].angle);
+        return `TUTORIAL 2/4: Click or press 2 for EPICYCLE II (now ${cur}°) and align to ${arms[1].targetAngle}° to open Sea Lane II.`;
       }
       if (state.player.x < 920) {
-        return 'TUTORIAL 3/4: Pilot with WASD / Arrow Keys past the Moving Shoals onto the East Pier.';
+        return 'TUTORIAL 3/4: Pilot with WASD / Arrows (hold Shift for precision) past the Moving Shoals onto East Pier.';
       }
       return 'TUTORIAL 4/4: Unstable tiles collapse in 2.0s! Cross briskly into the Destination Gate.';
     },
