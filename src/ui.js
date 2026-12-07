@@ -176,6 +176,30 @@ export class UIManager {
       const enabled = this.callbacks.onToggleScreenShake();
       shakeBtn.textContent = enabled ? 'ENABLED' : 'DISABLED';
     });
+
+    const resetProgBtn = document.getElementById('btn-reset-progress');
+    let confirmResetArmed = false;
+    let resetArmTimer = null;
+    resetProgBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      if (!confirmResetArmed) {
+        confirmResetArmed = true;
+        resetProgBtn.textContent = 'CONFIRM RESET?';
+        if (resetArmTimer) clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(() => {
+          confirmResetArmed = false;
+          resetProgBtn.textContent = 'RESET CAMPAIGN';
+        }, 3000);
+        return;
+      }
+      confirmResetArmed = false;
+      if (resetArmTimer) clearTimeout(resetArmTimer);
+      resetProgBtn.textContent = 'PROGRESS CLEARED';
+      this.callbacks.onResetProgress();
+      setTimeout(() => {
+        resetProgBtn.textContent = 'RESET CAMPAIGN';
+      }, 1500);
+    });
   }
 
   syncAudioUI(muted) {
@@ -204,19 +228,19 @@ export class UIManager {
   }
 
   updateProgression(progression) {
+    const stats = progression.getSummaryStats();
     const campaignBadge = document.getElementById('menu-campaign-badge');
     if (campaignBadge) {
-      campaignBadge.textContent = `CHARTS MASTERED: ${progression.completedLevels.size} / ${progression.totalLevels}`;
+      campaignBadge.textContent = `CHARTS MASTERED: ${stats.completedCount} / ${stats.totalLevels}`;
     }
 
     const summaryComp = document.getElementById('summary-completed');
     const summaryScore = document.getElementById('summary-total-score');
     if (summaryComp) {
-      summaryComp.textContent = `CHARTS COMPLETED: ${progression.completedLevels.size} / ${progression.totalLevels}`;
+      summaryComp.textContent = `CHARTS COMPLETED: ${stats.completedCount} / ${stats.totalLevels}`;
     }
     if (summaryScore) {
-      const totalBest = Object.values(progression.bestScores).reduce((sum, v) => sum + (v || 0), 0);
-      summaryScore.textContent = `TOTAL BEST SCORE: ${totalBest}`;
+      summaryScore.textContent = `TOTAL BEST SCORE: ${stats.totalBestScore}`;
     }
 
     const romans = ['I', 'II', 'III', 'IV', 'V'];

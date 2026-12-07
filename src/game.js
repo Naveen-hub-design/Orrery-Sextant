@@ -56,6 +56,13 @@ export class Game {
         this.screenShakeEnabled = !this.screenShakeEnabled;
         return this.screenShakeEnabled;
       },
+      onResetProgress: () => {
+        this.progression.resetProgress();
+        this.ui.updateProgression(this.progression);
+        if (this.state !== GAME_STATES.MENU && this.state !== GAME_STATES.SETTINGS) {
+          this.setState(GAME_STATES.MENU);
+        }
+      },
     });
 
     this.setState(GAME_STATES.MENU);

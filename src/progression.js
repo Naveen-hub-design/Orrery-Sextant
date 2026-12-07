@@ -114,6 +114,30 @@ export class ProgressionManager {
     return 'locked';
   }
 
+  getSummaryStats() {
+    let totalBestScore = 0;
+    let totalBestTime = 0;
+    for (let i = 0; i < this.totalLevels; i++) {
+      if (this.bestScores[i] != null) totalBestScore += this.bestScores[i];
+      if (this.bestTimes[i] != null) totalBestTime += this.bestTimes[i];
+    }
+    return {
+      completedCount: this.completedLevels.size,
+      totalLevels: this.totalLevels,
+      highestUnlockedLevel: this.highestUnlockedLevel,
+      totalBestScore,
+      totalBestTime: Number(totalBestTime.toFixed(1)),
+    };
+  }
+
+  resetProgress() {
+    this.highestUnlockedLevel = 0;
+    this.completedLevels = new Set();
+    this.bestTimes = {};
+    this.bestScores = {};
+    this.save();
+  }
+
   /**
    * Called strictly after genuine completion of a level's objective.
    */
