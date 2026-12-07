@@ -4,7 +4,7 @@ export function createLevel2() {
     code: 'CHART II',
     name: 'RETROGRADE GAUNTLET',
     subtitle: 'Master coupled epicycles amidst reversing planetary arms and unstable causeways.',
-    parTime: 65,
+    parTime: 68,
     playerStart: { x: 105, y: 500 },
     goal: { x: 1180, y: 492, radius: 34, label: 'APEX GATE' },
 
@@ -132,23 +132,31 @@ export function createLevel2() {
         planetRadius: 16,
         boomRadius: 7,
         initialAngle: 0.1,
-        progradeSpeed: 1.15,
-        retrogradeSpeed: -1.45,
-        progradeDuration: 4.0,
-        retrogradeDuration: 2.8,
-        transitionDuration: 0.85,
+        progradeSpeed: 1.1,
+        retrogradeSpeed: -1.4,
+        progradeDuration: 4.1,
+        retrogradeDuration: 2.9,
+        transitionDuration: 0.95,
         cycleOffset: 1.8,
       },
     ],
 
+    annotations: [
+      { x: 510, y: 568, text: 'SKIRT EDGE OR TIME REVERSAL', color: 'rgba(110, 231, 224, 0.58)' },
+      { x: 906, y: 300, text: '2.0s TILES', color: 'rgba(255, 179, 71, 0.72)' },
+    ],
+
     getTutorialHint(state) {
-      if (!state.sextant.allAligned()) {
-        return 'CHART II: Align all 3 sextant arms (Astrolabe I, Epicycle II, Azimuth III) to unlock the full gauntlet.';
+      const nextArm = state.sextant.arms.find((a) => !a.locked);
+      if (nextArm) {
+        return `CHART II: Align ${nextArm.name.toUpperCase()} (${Math.round(
+          nextArm.angle
+        )}° → ${nextArm.targetAngle}°) to unlock ${nextArm.laneId.toUpperCase()}.`;
       }
       if (state.player.x < 780) {
-        return 'Watch the central planetary arm chevrons — time your crossing during its retrograde reversal!';
+        return 'Watch the central planetary arm hub countdown — skirt the edge or cross on reversal!';
       }
-      return 'Cross the 2.0s unstable tiles and slip beneath the Apex planetary arm to reach the Sanctum!';
+      return 'Cross the 2.0s unstable tiles and slip beneath the Apex arm when it swings clear upward!';
     },
   };
 }
