@@ -123,12 +123,23 @@ export function createLevel3() {
 
     planetaryArms: [],
 
+    annotations: [
+      { x: 486, y: 282, text: '2.0s DROP BRIDGE', color: 'rgba(255, 179, 71, 0.75)' },
+      { x: 1164, y: 444, text: 'SOLSTICE SANCTUM', color: 'rgba(88, 230, 154, 0.7)' },
+    ],
+
     getTutorialHint(state) {
-      if (!state.sextant.allAligned()) {
-        return 'CHART III: Align the 3-link Meridian chain & Solstice IV (keys 1-4 or drag) to open all corridors.';
+      const nextArm = state.sextant.arms.find((a) => !a.locked);
+      if (nextArm) {
+        return `CHART III: Align ${nextArm.name.toUpperCase()} (${Math.round(
+          nextArm.angle
+        )}° → ${nextArm.targetAngle}°) to unlock its corridor.`;
       }
-      if (state.player.x < 620) {
-        return 'Cross the 2.0s vertical tile drop to Lower Meridian, then evade the elliptical reef shoal!';
+      if (state.player.y < 330 && state.player.x < 640) {
+        return 'Slip past the Upper Meridian shoal and cross the 2.0s vertical tile drop!';
+      }
+      if (state.player.x < 760) {
+        return 'Skirt the elliptical reef shoal on Lower Meridian and cross Nadir Bridge.';
       }
       return 'Ascend Ecliptic Pier past the patrolling shoal and descend Solstice Drop to the Sanctum.';
     },
