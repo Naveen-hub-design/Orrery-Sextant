@@ -458,6 +458,20 @@ export class Game {
       ctx.stroke();
       ctx.setLineDash([]);
 
+      // Degree tick marks on outermost ring
+      if (idx === 0) {
+        ctx.strokeStyle = 'rgba(245, 215, 135, 0.22)';
+        ctx.lineWidth = 1.2;
+        for (let d = 0; d < 24; d++) {
+          const a = (d * Math.PI) / 12;
+          const rIn = d % 2 === 0 ? radius - 10 : radius - 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+          ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+          ctx.stroke();
+        }
+      }
+
       // Orbiting brass planetoid
       const px = radius;
       const py = 0;
@@ -467,6 +481,20 @@ export class Game {
       ctx.fill();
       ctx.restore();
     });
+
+    // Subtle rotating constellation spokes
+    ctx.save();
+    ctx.rotate(-this.timeSec * 0.05);
+    ctx.strokeStyle = 'rgba(110, 231, 224, 0.08)';
+    ctx.lineWidth = 1;
+    for (let s = 0; s < 6; s++) {
+      const a = (s * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 140, Math.sin(a) * 140);
+      ctx.lineTo(Math.cos(a + 0.52) * 290, Math.sin(a + 0.52) * 290);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     // Sweeping sextant epicycle silhouette
     const a1 = this.timeSec * 0.35;

@@ -204,6 +204,11 @@ export class UIManager {
   }
 
   updateProgression(progression) {
+    const campaignBadge = document.getElementById('menu-campaign-badge');
+    if (campaignBadge) {
+      campaignBadge.textContent = `CHARTS MASTERED: ${progression.completedLevels.size} / ${progression.totalLevels}`;
+    }
+
     const romans = ['I', 'II', 'III', 'IV', 'V'];
     for (let idx = 0; idx < progression.totalLevels; idx++) {
       const status = progression.getLevelStatus(idx);

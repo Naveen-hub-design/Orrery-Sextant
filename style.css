@@ -121,6 +121,40 @@ body {
 .brass-crest {
   position: relative;
   margin-bottom: 24px;
+  padding-top: 8px;
+}
+
+.crest-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(240, 207, 123, 0.22);
+  box-shadow: 0 0 36px rgba(110, 231, 224, 0.08);
+  pointer-events: none;
+  animation: crestSpin 28s linear infinite;
+}
+
+@keyframes crestSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.campaign-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(88, 230, 154, 0.38);
+  background: rgba(88, 230, 154, 0.08);
+  color: var(--emerald-glow);
 }
 
 .crest-eyebrow,
