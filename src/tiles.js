@@ -134,6 +134,24 @@ export class UnstableTileManager {
         ctx.moveTo(t.x + t.w - 8, t.y + 8);
         ctx.lineTo(t.x + 8, t.y + t.h - 8);
         ctx.stroke();
+
+        // Falling brass plate shards fading into abyss right after collapse
+        if (t.collapseAnim > 0) {
+          const drop = (1 - t.collapseAnim) * 14;
+          const scale = 0.35 + 0.55 * t.collapseAnim;
+          ctx.save();
+          ctx.globalAlpha = t.collapseAnim * 0.85;
+          ctx.translate(cx, cy + drop);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#4a2b1c';
+          ctx.strokeStyle = '#ff6b66';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-t.w * 0.32, -t.h * 0.32, t.w * 0.28, t.h * 0.28);
+          ctx.strokeRect(-t.w * 0.32, -t.h * 0.32, t.w * 0.28, t.h * 0.28);
+          ctx.fillRect(t.w * 0.04, t.h * 0.04, t.w * 0.28, t.h * 0.28);
+          ctx.strokeRect(t.w * 0.04, t.h * 0.04, t.w * 0.28, t.h * 0.28);
+          ctx.restore();
+        }
         continue;
       }
 
@@ -179,6 +197,13 @@ export class UnstableTileManager {
       ctx.stroke();
 
       if (t.state === 'warning') {
+        // Urgent crimson danger pulse in final 0.65s
+        if (t.remaining <= 0.65) {
+          const flash = 0.18 + 0.18 * Math.sin(t.remaining * 32);
+          ctx.fillStyle = `rgba(255, 82, 82, ${flash})`;
+          ctx.fillRect(t.x + 4, t.y + 4, t.w - 8, t.h - 8);
+        }
+
         // Shrinking square border indicator
         const innerW = (t.w - 14) * ratio;
         const innerH = (t.h - 14) * ratio;
@@ -206,7 +231,7 @@ export class UnstableTileManager {
         ctx.textBaseline = 'middle';
         ctx.fillText(t.remaining.toFixed(1), cx, cy);
       } else {
-        // Corner brass rivets + 2.0s hourglass glyph hint
+        // Corner brass rivets + 2.0s etched badge
         ctx.fillStyle = 'rgba(245, 215, 135, 0.55)';
         [
           [t.x + 8, t.y + 8],
@@ -218,6 +243,12 @@ export class UnstableTileManager {
           ctx.arc(rx, ry, 2, 0, Math.PI * 2);
           ctx.fill();
         });
+
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(245, 215, 135, 0.48)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('2.0s', cx, cy);
       }
 
       ctx.restore();
