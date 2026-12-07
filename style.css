@@ -315,6 +315,27 @@ body {
   gap: 12px;
 }
 
+.levels-summary-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(200, 155, 60, 0.36);
+  background: rgba(8, 15, 29, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--brass-light);
+}
+
+.level-card.frontier {
+  border-color: var(--brass-light);
+  box-shadow: 0 0 22px rgba(240, 207, 123, 0.18);
+}
+
 .lock-notice {
   min-height: 20px;
   margin: -8px 0 10px;

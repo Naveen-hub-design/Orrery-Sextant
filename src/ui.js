@@ -209,6 +209,16 @@ export class UIManager {
       campaignBadge.textContent = `CHARTS MASTERED: ${progression.completedLevels.size} / ${progression.totalLevels}`;
     }
 
+    const summaryComp = document.getElementById('summary-completed');
+    const summaryScore = document.getElementById('summary-total-score');
+    if (summaryComp) {
+      summaryComp.textContent = `CHARTS COMPLETED: ${progression.completedLevels.size} / ${progression.totalLevels}`;
+    }
+    if (summaryScore) {
+      const totalBest = Object.values(progression.bestScores).reduce((sum, v) => sum + (v || 0), 0);
+      summaryScore.textContent = `TOTAL BEST SCORE: ${totalBest}`;
+    }
+
     const romans = ['I', 'II', 'III', 'IV', 'V'];
     for (let idx = 0; idx < progression.totalLevels; idx++) {
       const status = progression.getLevelStatus(idx);
@@ -218,8 +228,11 @@ export class UIManager {
       const btn = card ? card.querySelector('.launch-level-btn') : null;
 
       if (card) {
-        card.classList.remove('locked', 'unlocked', 'completed');
+        card.classList.remove('locked', 'unlocked', 'completed', 'frontier');
         card.classList.add(status);
+        if (idx === progression.highestUnlockedLevel && status === 'unlocked') {
+          card.classList.add('frontier');
+        }
       }
 
       if (pill) {
