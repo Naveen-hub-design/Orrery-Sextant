@@ -119,6 +119,9 @@ export class Game {
     this.triggerShake(12, 0.38);
     this.particles.emitBurst(this.player.x, this.player.y, '#ff5252', 28, 50, 190, 0.85, 4);
     this.particles.emitBurst(this.player.x, this.player.y, '#f5d787', 16, 30, 130, 0.65, 3);
+    if (this.particles.emitRing) {
+      this.particles.emitRing(this.player.x, this.player.y, '#ff5252', 68, 0.45, 3);
+    }
 
     this.setState(GAME_STATES.GAME_OVER, {
       reason,
@@ -143,6 +146,9 @@ export class Game {
     }
     this.particles.emitBurst(this.player.x, this.player.y, '#58e69a', 36, 60, 220, 1.0, 4);
     this.particles.emitBurst(lvl.goal.x, lvl.goal.y, '#f5d787', 28, 40, 180, 0.9, 3.5);
+    if (this.particles.emitRing) {
+      this.particles.emitRing(lvl.goal.x, lvl.goal.y, '#58e69a', 96, 0.65, 3.2);
+    }
 
     const timeBonus = Math.max(0, Math.round((lvl.parTime - this.elapsedTime) * 18));
     const escapes = this.levelManager.tiles.escapesAvoided;

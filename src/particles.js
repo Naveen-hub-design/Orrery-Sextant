@@ -5,8 +5,11 @@
 export class ParticleSystem {
   constructor() {
     this.particles = [];
+    this.rings = [];
     this.ambientStars = [];
+    this.ambientMotes = [];
     this._initAmbientStars();
+    this._initAmbientMotes();
   }
 
   _initAmbientStars() {
@@ -22,8 +25,34 @@ export class ParticleSystem {
     }
   }
 
+  _initAmbientMotes() {
+    for (let i = 0; i < 24; i++) {
+      this.ambientMotes.push({
+        x: Math.random() * 1280,
+        y: Math.random() * 720,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 10,
+        r: 1.2 + Math.random() * 1.6,
+        alpha: 0.14 + Math.random() * 0.22,
+      });
+    }
+  }
+
   clearDynamic() {
     this.particles.length = 0;
+    this.rings.length = 0;
+  }
+
+  emitRing(x, y, color = '#f5d787', maxRadius = 64, life = 0.48, lineWidth = 2.6) {
+    this.rings.push({
+      x,
+      y,
+      color,
+      maxRadius,
+      life,
+      maxLife: life,
+      lineWidth,
+    });
   }
 
   emitBurst(x, y, color, count = 16, speedMin = 40, speedMax = 150, life = 0.65, size = 3.2) {
@@ -63,6 +92,22 @@ export class ParticleSystem {
       this.ambientStars[i].phase += dt * this.ambientStars[i].speed;
     }
 
+    for (let i = 0; i < this.ambientMotes.length; i++) {
+      const m = this.ambientMotes[i];
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y < -10) m.y = 730;
+      if (m.x < -10) m.x = 1290;
+      if (m.x > 1290) m.x = -10;
+    }
+
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      this.rings[i].life -= dt;
+      if (this.rings[i].life <= 0) {
+        this.rings.splice(i, 1);
+      }
+    }
+
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
@@ -94,6 +139,27 @@ export class ParticleSystem {
 
   renderParticles(ctx) {
     ctx.save();
+    for (let i = 0; i < this.ambientMotes.length; i++) {
+      const m = this.ambientMotes[i];
+      ctx.globalAlpha = m.alpha;
+      ctx.fillStyle = '#f5d787';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < this.rings.length; i++) {
+      const ring = this.rings[i];
+      const t = 1 - Math.max(0, ring.life / ring.maxLife);
+      const radius = 8 + ring.maxRadius * (1 - Math.pow(1 - t, 2));
+      ctx.globalAlpha = (1 - t) * 0.85;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = ring.lineWidth * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       const t = Math.max(0, p.life / p.maxLife);

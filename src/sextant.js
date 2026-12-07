@@ -268,6 +268,10 @@ export class SextantNetwork {
     audio.playAlignmentSuccess();
     particles.emitBurst(tip.x, tip.y, '#f5d787', 24, 50, 170, 0.75, 3.6);
     particles.emitBurst(arm.pivotX, arm.pivotY, '#58e69a', 14, 30, 110, 0.6, 2.8);
+    if (particles.emitRing) {
+      particles.emitRing(arm.pivotX, arm.pivotY, '#58e69a', 76, 0.52, 2.8);
+      particles.emitRing(tip.x, tip.y, '#f5d787', 46, 0.42, 2.2);
+    }
 
     if (onArmLocked) {
       onArmLocked(arm);
